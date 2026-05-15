@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates id="template" xml:space="preserve">
+    <t t-name="martos_pos_receipt.ReceiptHeader" t-inherit="point_of_sale.ReceiptHeader" t-inherit-mode="extension">
+        <xpath expr="//h1[@t-if='props.data.trackingNumber and props.data.bigTrackingNumber']" position="replace"/>
+
+        <xpath expr="//div[hasclass('pos-receipt-contact')]" position="replace">
+            <div class="pos-receipt-contact">
+                <t t-set="isSimplifiedInvoice" t-value="props.data.is_l10n_es_simplified_invoice"/>
+
+                <t t-if="props.data.is_spanish and isSimplifiedInvoice">
+                    <div>Factura simplificada</div>
+                    <div class="simplified-invoice-number" t-esc="props.data.invoice_name"/>
+                </t>
+
+                <div t-if="props.data.company.name" t-esc="props.data.company.name"/>
+
+                <t t-if="props.data.is_spanish">
+                    <div t-if="props.data.company.street" t-esc="props.data.company.street"/>
+                    <div t-if="props.data.company.zip" t-esc="props.data.company.zip"/>
+                    <div t-if="props.data.company.city" t-esc="props.data.company.city"/>
+                    <div t-if="props.data.company.state_id">(<t t-esc="props.data.company.state_id.name"/>)</div>
+                </t>
+
+                <t t-if="props.data.company.phone">
+                    <div>Tel.:<span dir="ltr"><t t-esc="props.data.company.phone"/></span></div>
+                </t>
+                <t t-if="props.data.company.vat">
+                    <div t-esc="vatText"/>
+                </t>
+                <div t-if="props.data.company.email" t-esc="props.data.company.email"/>
+                <div t-if="props.data.company.website" t-esc="props.data.company.website"/>
+                <div t-if="props.data.header" style="white-space:pre-line" t-esc="props.data.header"/>
+                <div t-if="props.data.trackingNumber and !props.data.bigTrackingNumber">
+                    <span class="tracking-number fs-1" t-esc="props.data.trackingNumber"/>
+                </div>
+            </div>
+        </xpath>
+    </t>
+</templates>
+
