@@ -1,23 +1,29 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates id="template" xml:space="preserve">
     <t t-name="martos_pos_receipt.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
-        <xpath expr="//span[@t-esc='line.productName']" position="attributes">
-            <attribute name="t-esc">getDisplayProductName(line)</attribute>
+        <xpath expr="//div[hasclass('pos-receipt')]" position="inside">
+            <style>
+                .pos-receipt .martos-pre-order-text,
+                .pos-receipt .martos-pre-order-text + .pos-receipt-order-data {
+                    font-size: 1.55em;
+                    line-height: 1.25;
+                    overflow-wrap: anywhere;
+                    word-break: break-word;
+                }
+
+                .pos-receipt .martos-pre-order-text *,
+                .pos-receipt .martos-pre-order-text + .pos-receipt-order-data * {
+                    overflow-wrap: anywhere;
+                    word-break: break-word;
+                }
+            </style>
         </xpath>
 
-        <xpath expr="//div[@t-if='props.data.footer']" position="replace">
-            <t t-set="sanitizedFooter" t-value="getSanitizedFooter()"/>
-            <div t-if="props.data.cashier or sanitizedFooter" class="pos-receipt-center-align" style="white-space:pre-line; margin-top: 18px;">
-                <div t-if="props.data.cashier" t-esc="getCashierLabel()"/>
-                <br/>
-                <br t-if="props.data.cashier and sanitizedFooter"/>
-                <t t-if="sanitizedFooter" t-esc="sanitizedFooter"/>
-                <br/>
-                <br/>
+        <xpath expr="//ReceiptHeader" position="replace">
+            <div class="martos-pre-order-text">
+                <ReceiptHeader data="props.data.headerData" />
             </div>
         </xpath>
-
-        <xpath expr="//div[hasclass('pos-receipt-order-data')][p[text()='Powered by Odoo']]" position="replace"/>
     </t>
 </templates>
 

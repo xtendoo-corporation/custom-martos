@@ -4,15 +4,12 @@
     'name': 'Martos POS Receipt',
     'version': '18.0.1.0.0',
     'category': 'Point of Sale',
-    'summary': 'Oculta los datos del cliente en el ticket del POS',
+    'summary': 'Aumenta el tamaño del texto previo a las líneas del ticket POS',
     'depends': [
-        'xtendoo_pos_receipt',
     ],
     'data': [],
     'assets': {
         'point_of_sale._assets_pos': [
-            'martos_pos_receipt/static/src/js/order_receipt_patch.js',
-            'martos_pos_receipt/static/src/xml/receipt_header.xml',
             'martos_pos_receipt/static/src/xml/order_receipt.xml',
         ],
     },
