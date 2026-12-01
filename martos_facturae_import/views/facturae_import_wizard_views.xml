@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_martos_facturae_import_wizard_form" model="ir.ui.view">
+        <field name="name">martos.facturae.import.wizard.form</field>
+        <field name="model">martos.facturae.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importar factura Facturae">
+                <field name="state" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+
+                <!-- Paso 1 -->
+                <group invisible="state != 'upload'">
+                    <field name="filename" invisible="1"/>
+                    <field name="file" filename="filename" widget="binary"/>
+                </group>
+                <div class="text-muted" invisible="state != 'upload'">
+                    Se admiten ficheros Facturae 3.2, 3.2.1 y 3.2.2. Antes de crear la factura
+                    se revisan los productos: los que no existan se podrán crear, y se
+                    mostrarán los productos parecidos por si ya los tenías dados de alta.
+                </div>
+
+                <!-- Paso 2 -->
+                <div invisible="state != 'review'">
+                    <group>
+                        <group>
+                            <field name="partner_id" placeholder="Se creará con los datos del XML"/>
+                            <field name="partner_name" readonly="1" invisible="partner_id"/>
+                            <field name="partner_vat" readonly="1" invisible="partner_id"/>
+                            <field name="remember_supplier_code"/>
+                        </group>
+                        <group>
+                            <field name="invoice_ref" readonly="1"/>
+                            <field name="invoice_date" readonly="1"/>
+                            <field name="xml_total" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        <field name="count_strong" class="oe_inline fw-bold"/> exactas ·
+                        <field name="count_probable" class="oe_inline fw-bold"/> probables ·
+                        <field name="count_suggested" class="oe_inline fw-bold"/> con sugerencias ·
+                        <field name="count_none" class="oe_inline fw-bold"/> sin coincidencia.
+                        Se crearán <field name="count_create" class="oe_inline fw-bold"/> productos nuevos.
+                        Las líneas que necesitan revisión aparecen primero.
+                    </div>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom" create="false" delete="false"
+                              decoration-success="match_type == 'strong'"
+                              decoration-info="match_type == 'probable'"
+                              decoration-warning="match_type == 'suggested'"
+                              decoration-danger="match_type == 'none'">
+                            <field name="sequence" column_invisible="1"/>
+                            <field name="has_candidates" column_invisible="1"/>
+                            <field name="article_code" readonly="1"/>
+                            <field name="description" readonly="1"/>
+                            <field name="quantity" readonly="1" sum="Uds."/>
+                            <field name="price_unit" readonly="1"/>
+                            <field name="match_type" readonly="1" widget="badge"
+                                   decoration-success="match_type == 'strong'"
+                                   decoration-info="match_type == 'probable'"
+                                   decoration-warning="match_type == 'suggested'"
+                                   decoration-danger="match_type == 'none'"/>
+                            <field name="candidate_ids" widget="many2many_tags" readonly="1"
+                                   string="Parecidos"/>
+                            <button name="action_accept_suggestion" type="object"
+                                    icon="fa-check" title="Usar el primer producto parecido"
+                                    invisible="product_id or not has_candidates"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="action"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_analyze" string="Analizar" type="object"
+                            class="btn-primary" invisible="state != 'upload'"/>
+                    <button name="action_import" string="Importar factura" type="object"
+                            class="btn-primary" invisible="state != 'review'"
+                            confirm="Se creará la factura de proveedor en borrador (y los productos marcados como «Crear producto»). ¿Continuar?"/>
+                    <button name="action_accept_all_suggestions" string="Aceptar todas las sugerencias"
+                            type="object" invisible="state != 'review'"/>
+                    <button name="action_create_all_missing" string="Crear todos los que faltan"
+                            type="object" invisible="state != 'review'"/>
+                    <button name="action_back" string="Volver" type="object"
+                            invisible="state != 'review'"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_martos_facturae_import_wizard" model="ir.actions.act_window">
+        <field name="name">Importar factura Facturae</field>
+        <field name="res_model">martos.facturae.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_martos_facturae_import"
+              name="Importar Facturae"
+              parent="account.menu_finance_payables"
+              action="action_martos_facturae_import_wizard"
+              groups="account.group_account_invoice"
+              sequence="25"/>
+
+    <record id="view_move_form_martos_round_globally" model="ir.ui.view">
+        <field name="name">account.move.form.martos.round.globally</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <group name="accounting_info_group" position="inside">
+                <field name="martos_round_taxes_globally"
+                       invisible="move_type not in ('in_invoice', 'in_refund')"/>
+            </group>
+        </field>
+    </record>
+</odoo>
